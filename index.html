@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marketing-Led Revenue Initiatives Dashboard</title>
+<meta name="claude:search" content="A descriptive dashboard of the marketing initiatives each SBU brand and central marketing team logged toward the monthly marketing-led revenue target. Shows targets by brand, initiative counts, theme coverage heatmap, key dates and open items, plus a searchable list of every action plan. Bar charts and cards on a light grey page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sofia+Sans+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f4f5f7; --surface:#ffffff; --surface-2:#f8f9fb; --line:#e3e6eb; --grid:#eceef2;
+  --text:#191919; --text-2:#5f6670; --text-3:#8a9099;
+  --brand:#257de0; --central:#f47230; --neutral-bar:#5d6673;
+  --accent:#0e3d7e; --chip:#eef3fb; --chip-text:#1b64be;
+  --warn-bg:#fff5df; --warn-text:#8a5a00;
+  --seq-0:#f1f3f6; --seq-1:#cce3fd; --seq-2:#9dc8f7; --seq-3:#519ced; --seq-4:#2370cd; --seq-5:#0e3d7e;
+  --shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.04);
+}
+@media (prefers-color-scheme: dark){
+  :root:where(:not([data-theme="light"])){
+    color-scheme:dark;
+    --bg:#111214; --surface:#191919; --surface-2:#202124; --line:#2e3035; --grid:#26282c;
+    --text:#efefef; --text-2:#a4a8ae; --text-3:#7d8187;
+    --brand:#338ced; --central:#e76624; --neutral-bar:#9aa1ab;
+    --accent:#9dc8f7; --chip:#1d2a3b; --chip-text:#84b9f3;
+    --warn-bg:#3a2c0d; --warn-text:#f5c46a;
+    --seq-0:#222327; --seq-1:#0f4a96; --seq-2:#1b64be; --seq-3:#338ced; --seq-4:#6aabf1; --seq-5:#b6d5f8;
+    --shadow:none;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#111214; --surface:#191919; --surface-2:#202124; --line:#2e3035; --grid:#26282c;
+  --text:#efefef; --text-2:#a4a8ae; --text-3:#7d8187;
+  --brand:#338ced; --central:#e76624; --neutral-bar:#9aa1ab;
+  --accent:#9dc8f7; --chip:#1d2a3b; --chip-text:#84b9f3;
+  --warn-bg:#3a2c0d; --warn-text:#f5c46a;
+  --seq-0:#222327; --seq-1:#0f4a96; --seq-2:#1b64be; --seq-3:#338ced; --seq-4:#6aabf1; --seq-5:#b6d5f8;
+  --shadow:none;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;margin:0;letter-spacing:.2px}
+a{color:var(--chip-text)}
+.wrap{max-width:1320px;margin:0 auto;padding:24px 24px 48px}
+header.top{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;margin-bottom:20px}
+header.top h1{font-size:34px;font-weight:800;line-height:1.05}
+header.top .sub{color:var(--text-2);margin-top:4px}
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:5px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--text-2)}
+.badge .dot{width:8px;height:8px;border-radius:50%;background:var(--text-3)}
+.badge.live .dot{background:#0aac23}
+.badge.snap .dot{background:#fbb315}
+button,.btn{font:inherit;font-size:13px;font-weight:500;padding:7px 14px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button:hover,.btn:hover{border-color:var(--text-3)}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+button:disabled{opacity:.6;cursor:wait}
+.grid{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:16px}
+.two{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 20px;box-shadow:var(--shadow);min-width:0}
+.card h2{font-size:20px;font-weight:700}
+.card .hint{color:var(--text-2);font-size:12.5px;margin:2px 0 14px}
+.kpi .label{font-size:12px;color:var(--text-2);text-transform:uppercase;letter-spacing:.5px;font-weight:600}
+.kpi .value{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-size:38px;font-weight:800;line-height:1.1;margin-top:6px}
+.kpi .value small{font-size:18px;font-weight:700;color:var(--text-2);margin-left:3px}
+.kpi .foot{font-size:12.5px;color:var(--text-2);margin-top:4px}
+.legend{display:flex;gap:14px;font-size:12.5px;color:var(--text-2);margin:-6px 0 12px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+/* bars */
+.bars{display:flex;flex-direction:column;gap:2px}
+.bar-row{display:grid;grid-template-columns:minmax(120px,190px) 1fr 92px;align-items:center;gap:10px;padding:3px 4px;border-radius:6px;cursor:default}
+.bar-row:hover{background:var(--surface-2)}
+.bar-row .lab{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-row .track{position:relative;height:18px;border-left:1px solid var(--line)}
+.bar-row .fill{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0;min-width:2px}
+.bar-row .val{font-size:12.5px;color:var(--text-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar-row .val b{color:var(--text);font-weight:600}
+.note{font-size:12.5px;color:var(--text-2);margin-top:12px;padding:10px 12px;background:var(--surface-2);border-radius:8px;border:1px solid var(--line)}
+/* heatmap */
+.heat-wrap{overflow-x:auto}
+table.heat{border-collapse:separate;border-spacing:2px;width:100%;font-size:12.5px}
+table.heat th{font-weight:600;color:var(--text-2);text-align:left;padding:4px 6px;white-space:nowrap}
+table.heat thead th{text-align:center;font-size:11.5px;vertical-align:bottom;white-space:normal;min-width:72px;line-height:1.2}
+table.heat td{text-align:center;height:28px;border-radius:4px;font-variant-numeric:tabular-nums;cursor:default}
+table.heat td.z{color:transparent}
+table.heat tr.sep th,table.heat tr.sep td{border-top:0}
+table.heat tbody th .tag{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
+/* timeline */
+.timeline{display:flex;flex-direction:column;gap:0}
+.tl-item{display:grid;grid-template-columns:86px 1fr;gap:14px;padding:10px 0;border-bottom:1px solid var(--grid)}
+.tl-item:last-child{border-bottom:0}
+.tl-date{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;font-size:20px;line-height:1.1}
+.tl-date small{display:block;font-family:Inter,sans-serif;font-weight:500;font-size:11.5px;color:var(--text-2)}
+.tl-body .who{font-size:12px;color:var(--text-2)}
+.tl-body .what{font-weight:500}
+/* explorer */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--chip);color:var(--chip-text);font-weight:600}
+select,input[type=search]{font:inherit;font-size:13px;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--text)}
+input[type=search]{min-width:240px;flex:1;max-width:360px}
+.count{font-size:12.5px;color:var(--text-2);margin-left:auto}
+.units{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:14px}
+.unit{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:var(--shadow);min-width:0}
+.unit-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.unit-head h3{font-size:20px;font-weight:700;line-height:1.15}
+.pill{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;margin-top:4px;border:1px solid var(--line);color:var(--text-2)}
+.pill i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;vertical-align:0}
+.unit-target{text-align:right;white-space:nowrap}
+.unit-target b{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-size:26px;font-weight:800;line-height:1}
+.unit-target span{display:block;font-size:11.5px;color:var(--text-2)}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0 4px}
+.tag-chip{font-size:11.5px;padding:2px 8px;border-radius:999px;background:var(--chip);color:var(--chip-text)}
+.flag{white-space:nowrap;font-size:11.5px;padding:2px 8px;border-radius:999px;background:var(--warn-bg);color:var(--warn-text);font-weight:500}
+.intro{font-size:12.5px;color:var(--text-2);margin:8px 0 0;white-space:pre-line}
+ol.items{margin:10px 0 0;padding-left:22px}
+ol.items li{margin:0 0 6px}
+ol.items li .t{font-weight:600}
+ol.items li details{display:inline}
+ol.items li summary{display:inline;cursor:pointer;color:var(--chip-text);font-size:12px;margin-left:4px;list-style:none}
+ol.items li summary::-webkit-details-marker{display:none}
+ol.items li .d{display:block;font-size:12.5px;color:var(--text-2);white-space:pre-line;margin-top:4px}
+ol.items li .d-inline{color:var(--text-2)}
+mark{background:#fde68a;color:inherit;border-radius:2px}
+/* table */
+table.data{width:100%;border-collapse:collapse;font-size:13px}
+table.data th,table.data td{padding:8px 10px;border-bottom:1px solid var(--grid);text-align:left;vertical-align:top}
+table.data th{font-size:12px;color:var(--text-2);font-weight:600;cursor:pointer;user-select:none;white-space:nowrap}
+table.data td.num,table.data th.num{text-align:right;font-variant-numeric:tabular-nums}
+.section-title{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:28px 0 12px}
+.section-title h2{font-size:24px;font-weight:800}
+footer{margin-top:32px;color:var(--text-3);font-size:12px;line-height:1.6}
+#tip{position:fixed;pointer-events:none;z-index:50;background:var(--surface);color:var(--text);border:1px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.14);border-radius:8px;padding:8px 10px;font-size:12.5px;max-width:280px;opacity:0;transition:opacity .08s}
+#tip b{display:block;margin-bottom:2px}
+#tip .k{color:var(--text-2)}
+.empty{padding:30px;text-align:center;color:var(--text-2)}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:860px){.two{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.units{grid-template-columns:1fr}.bar-row{grid-template-columns:minmax(100px,140px) 1fr 84px}}
+@media print{.actions,.toolbar{display:none}body{background:#fff}.card,.unit{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Marketing-Led Revenue Initiatives</h1>
+      <div class="sub" id="subtitle">Akij Resource · SBU and central-team action plans</div>
+    </div>
+    <div class="actions">
+      <span class="badge" id="srcBadge" title=""><span class="dot"></span><span id="srcText">Loading…</span></span>
+      <button class="primary" id="refreshBtn" type="button">↻ Refresh from sheet</button>
+      <a class="btn" id="sheetLink" target="_blank" rel="noopener">Open sheet ↗</a>
+      <button id="themeBtn" type="button" title="Switch light / dark">Light / dark</button>
+    </div>
+  </header>
+
+  <section class="grid kpis" id="kpis"></section>
+
+  <section class="grid two">
+    <div class="card">
+      <h2>Revenue target by SBU brand</h2>
+      <p class="hint">Marketing-led revenue target for the month, in crore BDT, with each brand's share of the brand total.</p>
+      <div class="bars" id="chartBrandTarget"></div>
+    </div>
+    <div class="card">
+      <h2>Central marketing team targets</h2>
+      <p class="hint">Targets the central teams logged against the same month, in crore BDT.</p>
+      <div class="bars" id="chartCentralTarget"></div>
+      <div class="note" id="centralNote"></div>
+    </div>
+  </section>
+
+  <section class="grid two">
+    <div class="card">
+      <h2>Initiatives logged per unit</h2>
+      <p class="hint">Number of distinct activities each SBU or team listed in its action plan.</p>
+      <div class="legend"><span><i style="background:var(--brand)"></i>SBU brand</span><span><i style="background:var(--central)"></i>Central team</span></div>
+      <div class="bars" id="chartItems"></div>
+    </div>
+    <div class="card">
+      <h2>What the initiatives focus on</h2>
+      <p class="hint">Initiatives tagged by theme from their wording. One initiative can carry more than one theme.</p>
+      <div class="bars" id="chartThemes"></div>
+    </div>
+  </section>
+
+  <section class="grid two">
+    <div class="card" style="grid-column:span 2">
+      <h2>Theme coverage by unit</h2>
+      <p class="hint">How many of each unit's initiatives fall under each theme. Darker means more initiatives.</p>
+      <div class="heat-wrap"><table class="heat" id="heat"></table></div>
+    </div>
+  </section>
+
+  <section class="grid two">
+    <div class="card">
+      <h2>Key dates this month</h2>
+      <p class="hint">Dated activities mentioned in the plans.</p>
+      <div class="timeline" id="timeline"></div>
+    </div>
+    <div class="card">
+      <h2>Still being planned</h2>
+      <p class="hint">Initiatives whose text says the date, target or scope is not settled yet.</p>
+      <div class="timeline" id="planning"></div>
+    </div>
+  </section>
+
+  <div class="section-title"><h2>Action plans by unit</h2></div>
+  <div class="toolbar">
+    <div class="seg" id="typeSeg">
+      <button type="button" data-v="all" class="on">All</button>
+      <button type="button" data-v="brand">SBU brands</button>
+      <button type="button" data-v="central">Central teams</button>
+    </div>
+    <select id="themeSel"><option value="">All themes</option></select>
+    <select id="sortSel">
+      <option value="sheet">Sheet order</option>
+      <option value="target">Highest target</option>
+      <option value="items">Most initiatives</option>
+      <option value="name">Name A–Z</option>
+    </select>
+    <input type="search" id="q" placeholder="Search activities, e.g. winter jacket, billboard, MoU">
+    <span class="count" id="count"></span>
+  </div>
+  <div class="units" id="units"></div>
+
+  <div class="section-title"><h2>Data table</h2></div>
+  <div class="card" style="overflow-x:auto">
+    <table class="data" id="dataTable"></table>
+  </div>
+
+  <footer id="footer"></footer>
+</div>
+<div id="tip"></div>
+
+<script>
+/* ===== Configuration ===================================================
+   SHEET_ID / SHEET_GID point at the "Initiatives" tab of the Google Sheet.
+   The sheet must stay shared as "Anyone with the link can view" for the
+   live refresh to work. If it can't be reached, the built-in snapshot
+   below is shown instead.
+========================================================================= */
+const SHEET_ID  = "1b_naxK2RodGo8smqyG3Fim5WS4gCKNlanVJrxl-GTGw";
+const SHEET_GID = "1807744703";
+const SHEET_TAB = "Initiatives";
+const AUTO_REFRESH_ON_LOAD = true;
+
+/* Snapshot of the sheet, used until (or if) the live fetch succeeds. */
+const SNAPSHOT = [[], ["", "Function:", "Marketing Led Revenue Target-Dec 2026 (Cr.)", "Detailed activities or action plan for this month's marketing-led revenue target: "], ["", "Brand- ACCL", "16.93", "Activities for Achieving the Revenue Target – ACCL (December 2026):\n• Three-Month Trade Offer: Running a three-month trade offer for dealers and retailers to encourage higher order volumes and steady lifting across territories.\n\n• Winter Jacket for Trade: Giving branded winter jackets to the trade as a seasonal gift, strengthening relationships with dealers and retailers and keeping Akij Cement top of mind during the peak construction season.\n\n• Dealer Family Programme: Hosting achieving dealers and their families at Sea Pearl Beach Resort, Cox's Bazar, on 27–28 December 2026, to recognise their performance, build loyalty and motivate higher sales in the coming months.\n\n• Digital Static and Dynamic Content: Developing and publishing static and video content across our digital platforms to build brand awareness, support the trade offer and generate demand.\n\n• Billboard, OOH and Ongoing BTL Activities: Maintaining billboard and other outdoor (OOH) presence to keep Akij Cement visible in key markets, alongside ongoing BTL activities at the point of sale to support dealers and retailers and drive sales during the construction season."], ["", "Brand- AIL", "8.09", "Activities for Achieving the Revenue Target – AIL (December 2026):\n• Six-Month Engineer Incentive Program: Running a - six month slab based incentive program to boost referral sales.\n• Winter Jacket for Trade: Giving branded winter jackets to the trade dealers as a seasonal gift, strengthening relationships with dealers. They will receive 1 winter jacket against 3 tons of TMT at a impact rate of 330 taka from Decemer 16th.\n• Digital Static and Dynamic Content: Developing and publishing static and video content across our digital platforms to build brand awareness, support the trade offer and generate demand.\n• New Year Calendar: Providing New Year calendars to all channel partners to increase brand visibility and maintain TOMA in the Market.\n• Billboard, OOH and Ongoing BTL Activities: Maintaining billboard and other outdoor (OOH) presence to keep Akij Ispat visible in key markets, alongside ongoing BTL activities at the point of sale to support dealers and retailers and drive sales during the construction season.\n• New Year gift for corporate clients in planning stage to strengthen corporate relationship and increase corporate channels sales volume."], ["", "Brand- ARMCL", "6.87", "Activities for Achieving the Revenue Target – ARMCL (December 2026)\n1. Digital Static and Dynamic Boost: Boosting static and video content on our digital platforms to reach home builders, contractors and engineers, and to generate enquiries through the toll-free number 08000555777.\n2. New Year Calendar: Producing the 2027 Akij Ready Mix calendar for customers, engineers and partners, keeping the brand visible throughout the year.\n3. New Year Gift: Preparing New Year gifts for key customers and partners to strengthen relationships and encourage repeat orders.\n4. Corporate Night Gala Guest Tracking and Follow-Up: Tracking the guests who attended ARMCL Corporate Night 2026 (21 November) and following up with each engineer, architect and partner to turn the event's goodwill into project enquiries and orders."], ["", "Brand- AKIJ Agro Feed Ltd.", "3.93", "AKIJ Feed marketing action plan: December 2026\nDec 13, 2026 · Digital Marketing Team\nDecember 2026 is AKIJ Feed's main execution month: farmer and dealer activations, the 1 Formula campaign, digital and media partnerships, and 31 days of the caravan activation.\n\nDecember 2026 activity and action plan\nField Detail Function - Marketing, AKIJ Feed\n\nRequiremen Detailed activities or action plan for this month's marketing-led revenue target\nReporting month December 2026\nMarketing-led revenue target\nTo be confirmed with Sales (volume in MT and value in BDT)\nDecember activities\n1.  Amish Uthshab and Khamari Award: farmer event and activation\n2.  1 Formula campaign: OVC release, media buying and billboards\n3.  Digital and media partnerships:\n    ◦ AKIJ Feed digital activity on its own channels\n    ◦ TV channel digital content collaboration ads\n    ◦ YouTube collaboration: Krishi Kotha Krishoker Kotha branded program\n    ◦ ATN News sponsored weekly program\n    ◦ Agro-based online portal ads, with Facebook photocard ads\n4.  National Award media and PR coverage: press ads\n5.  Dealer engagement: dealer visit gift kits and dealer meet gifts\n6.  Khamari engagement: Khamari T-shirts and brochures\n7.  Outdoor and retail visibility: festoons, stickers, danglers, Mashallah signs, wall paint and shutter branding\n8.  Seasonal gift: winter jackets\n9.  Employee and dealer polo T-shirts\n10.  Caravan activation: days 14–44 of the 60-day run (18 Nov 2026 – 16 Jan 2027)"], ["", "Brand- AEL", "4.73", "1. Digital - News show branding - Star News (Kora Alap) YouTube/Facebook                                \n2. Social Media Presence - Facebook & LinkedIn                                \n3. Visibility Initiative - LED Board - Bijoy Sarani                                \n4. Visibility Initiative - Non Lit Board - Shikkha Bhaban Mor                                \n5. Visibility Initiative - Paduar Bazar - Dhaka-Chittagong Highway                                \n6. Visibility Initiative - Non Lit Board - Mirpur 10 to 12                                \n7. Visibility Initiative - Highway Resturant Branding                                \n8. Brown Atta Glass Bowl Program - Buy 48 KG Brown Atta, Get 6 pcs Glass Bowl Free                                \n9. Modern Trade CP Program for Consumers      \n10. Tea Cup offer for tea staller- 1cup for 1kg   \n11. Mustard Oil CP on 250 ml SKU\n12. Mustard oil Launching Event with PR\n13. Mustard oil TVC boosting of FB\n14. News Clip Branding on FB & Youtube\n15. Winter Jacket Offer on Mustard oil Pet bottle sales\n16. New year calander making for distributors"], ["", "Brand- Akij Air", "0.3", "Activities for Achieving the Revenue Target – Akij Air (December 2026)\n1. gpay Joint Campaign: Launched a collaborative campaign with gpay this month, offering customers up to 15% discount on payments made through gpay. This initiative is designed to encourage bookings, boost customer conversions, and drive B2C sales. Promotional creatives have been developed and published across all our social media platforms.\n\n2. Biman Bangladesh Airlines – 3rd Terminal Campaign: To celebrate the inauguration of Dhaka Airport's 3rd Terminal, we are promoting a special 16% discount on Dhaka–Kuala Lumpur flights with Biman Bangladesh Airlines on 16 December. Campaign creatives have been developed and published across all our communication and social media channels to maximize reach and booking opportunities.\n\n3. The Daily Star – STAR TRAVELS Magazine: Akij Air is participating in the December edition of STAR TRAVELS, The Daily Star's premium travel magazine. The initiative includes:\n- A Back Inner Cover advertisement highlighting our new AI-powered chatbot initiative, AAIRA (Akij Air Assistant).\n- A dedicated editorial feature to increase brand visibility and communicate our latest digital innovation.  \n4. Regular Brand Awareness & Engagement Activities: Throughout December, we are continuously developing and publishing engaging content across our digital platforms to strengthen brand awareness, increase audience engagement, and maintain consistent brand visibility. These activities are expected to contribute to customer acquisition and revenue generation.\n\n5. Integrated Promotional Activities: All these initiatives are being supported through coordinated creative development, social media communication, and promotional activities to generate customer interest, encourage bookings, and support the achievement of Akij Air's monthly revenue target.                                                                                                                                  6. B2B Partner Relationship & New Year Gifting: We are planning to prepare and distribute customized New Year gifts, including notebooks and calendars, for our B2B partners. This initiative aims to strengthen relationships with our existing travel agents and business partners, enhance partner engagement, and build long-term business relationships that will support future sales growth."], ["", "Brand - Akij Property Development Ltd.", "3.93", "Initial phase. Developing brand elements. Formulating logo, Brand Guideline, ICP, Budget, Contract Paper, Sales Pitch Deck, etc. Goal is to create TOMA in the real estate market. "], ["", "Brand- Akij Mediplex", "0.2", "Initiative 1: December Home Sample Collection Campaign (Up to 20% Off)\n\nDescription: All through December, AKIJ Mediplex is offering up to 20% off diagnostic tests booked through its home sample collection service. Patients call the hotline, and a trained phlebotomist collects the sample at home. Patients get their test done without travelling to the centre.\nObjective: Increase the number of home collection orders and bring in new patients from areas the centre doesn't currently reach. The aim is to make home collection a steady source of revenue.\nTarget audience: Elderly patients, people with chronic conditions who need regular tests, working professionals, and women and families who prefer testing at home.\nPeriod: 1–31 December 2026\nKey activities: Promote the offer on Facebook with boosted posts.\nSuccess measures: Number of home collection bookings, revenue from home collection compared with November, number of new patients, and how many of these patients book again.\n\nInitiative 2: Pre-Hajj Health Check-up Package (BDT 1,770)\n\nDescription: A bundled health check-up for Hajj pilgrims with seven tests: CBC with ESR, Random Blood Sugar, Serum Creatinine, Blood Group & Rh Factor, Urine RME, Digital Chest X-ray (P/A view) and ECG. The special price is BDT 1,770 instead of the regular BDT 2,950, a saving of BDT 1,180 (40%).\nObjective: Get as much of the pre-Hajj medical testing demand as possible ahead of Hajj 2027. Selling a fixed package raises the average bill per patient and fills X-ray and ECG capacity.\nTarget audience: People going on Hajj or Umrah, their families, and Hajj agencies arranging medical checks for their groups.\nPeriod: From now until pilgrims depart for Hajj 2027\nKey activities: Promote the package on social media. Contact Hajj agencies in Mirpur and nearby areas to arrange group bookings. Promote it at mosques and in the community. Run a separate fast-track counter for package patients.\nSuccess measures: Packages sold, number of agency or group bookings, and total revenue from the package.\n\nInitiative 3: Victory Day Offer, 16 December (Free Consultation + Up to 40% Off All Tests)\n\nDescription: On Victory Day (16 December), AKIJ Mediplex will offer free doctor consultations from 9 AM to 2 PM and up to 40% off all diagnostic tests.\nObjective: Bring in a large number of patients on a public holiday. Free consultations turn into paid tests, and each visit adds new patients to the database for later follow-up.\nTarget audience: The general public around Mirpur 10, families who are off work for the holiday, and people who have been putting off a check-up.\nPeriod: 16 December 2026 (consultations 9 AM–2 PM)\nKey activities: Build awareness on Facebook in the days before the 16th. Run SMS reminders to past patients. Make sure enough doctors and front-desk staff are on duty. Collect the phone number of every visitor for follow-up.\nSuccess measures: Number of patients on the day, how many consultations led to tests, revenue for the day, and how many new patients signed up.\n\nInitiative 4: Collaboration with RJ Nirob to Promote the Facility\n\nDescription: AKIJ Mediplex will work with RJ Nirob to introduce the centre to his audience. He will visit the facility and show its diagnostic services, equipment, cleanliness, patient care and home sample collection in videos and social media posts.\nObjective: Make more people aware of AKIJ Mediplex quickly and build trust through a familiar, credible voice. The goal is more people choosing Mediplex for their tests.\nTarget audience: RJ Nirob's listeners and social media followers, especially young adults and families in Dhaka who decide where the household gets its tests done.\nPeriod: Not decided yet\nKey activities: Agree on the content plan and key messages with him. Film a walkthrough of the facility. Post the content on both his pages and ours. Include a call-to-action with the hotline number, and possibly a special offer only for his audience so bookings can be tracked.\nSuccess measures: Reach, views and engagement on the content, how much the Mediplex page grows, and how many calls and bookings come from the campaign.\n\nInitiative 5: Doctor Reels Series (10 Reels on Health Issues)\n\nDescription: Mediplex doctors will make 10 short videos for Facebook and other social media. Each one will explain a common health issue in simple Bangla, such as diabetes, kidney health, thyroid problems, heart health or women's health. Each reel will also explain which tests help catch the problem early.\nObjective: Make Mediplex doctors a trusted source of health advice, show people why regular testing matters, and bring more people to book tests.\nTarget audience: Adults aged 30 and over, people with chronic conditions, and family members who look after elderly parents.\nKey activities: Publish them on a fixed schedule, ending each reel with a booking call-to-action.\nSuccess measures: Views, watch time, shares, how much the page grows, and inquiries and bookings for the tests mentioned in the reels.\n\nInitiative 6: New Corporate MoUs\n\nDescription: AKIJ Mediplex will sign MoUs with companies so their employees and families get discounted diagnostic services, health check-up packages and on-site health camps. This builds on the existing MoU with Shanta Life, which is already being used to set up health check-up booths at Shanta Life's client companies.\nObjective: Create a steady flow of patients and repeat revenue through partnerships with organisations rather than one-off campaigns.\nTarget audience: Companies, factories, banks, insurance firms and educational institutions in Mirpur and the surrounding areas, as well as AKIJ Resource's own sister concerns.\nPeriod: Not fixed yet\nKey activities: Make a list of companies to approach. Prepare a corporate proposal with package rates. Meet their HR and admin teams. Sign the MoUs. Hold a launch health camp at each new partner. Issue employee ID-based discount cards.\nSuccess measures: Number of MoUs signed, number of employees covered, patient visits and revenue from corporate partners."], ["", "Brand- ORCA", "0.45", "Cycle Branding: Execute cycle branding campaigns across 5 ORCA showrooms to strengthen local brand visibility.\n\nBuy & Win Campaign: Execute the Buy & Win promotional campaign to drive sales and customer participation.\n\nDigital Marketing: Run Facebook, Instagram and Google campaigns, always-on promotions and engaging digital content to increase reach and engagement.\n\nCRM & Loyalty: Implement targeted SMS/WhatsApp campaigns and customer loyalty initiatives to improve engagement and retention.\n\nBuy & Win Campaign: Develop and execute the Buy & Win promotional campaign to drive sales and customer participation.\n\nUGC Content: Encourage customers to share ORCA product experiences, reviews and home setups to build brand trust, organic reach and engagement.\n\n\nCoupon Distribution: Distribute promotional coupons at Mirpur and Mohammadpur showrooms to support customer engagement and promotional activities."], ["", "Brand- Pharmacy", "0.48", "- Free Health Checkups: In-house basic health checkups and outdoor free health camps.\n- Community Outreach:Leaflet distribution in nearby residential societies and communities.\n- Customer Retention:Calling loyal customers to encourage regular medicine purchases.\n- Promotional Messaging:Sending SMS and messages to customers about ongoing offers and discounts.\n- In-House Promotion:Distributing promotional leaflets among walk-in customers.\n- Community Miking:Occasional microphone announcements in nearby societies to promote \noutlets, offers, and health camps.\n-Customer Promotional Discounts: Offer special discounts and promotional deals to encourage repeat purchases, improve customer loyalty, and increase customer retention."], ["", "Brand- Nextjobz", "0.02", "- Email marketing to both jobseekers and employers (course offers, job post bundles, promotion packages)\n- WhatsApp chatbot integration so users can search jobs, apply and pay more easily\n- SMS campaigns for jobseekers without regular email access\n- Year-end hiring bundles for existing paid employers\n- Job fair sponsorships, booth fees and Featured Employer slots\n- Paid job promotion upsell on jobs with low CV counts\n- Direct sales push to close pending headhunting and staffing deals\n- Corporate training pre-booking from unused year-end L&D budgets\n- Win-back calls to lapsed paid employers\n- Retargeting ads to employers and jobseekers who visited but didn't pay\n- Referral rewards for employers who bring in other companies\n- Fixing the online payment flow so fewer payments get stuck in \"Pending\"\n- Follow-up on unpaid employer invoices"], ["", "CRM, CEC, E-Com", "45.9", "Product-specific offers and campaigns. Dealer/distributor engagement. Targeted offers to inactive customers. Complaint escalation and customer feedback. Existing customer reactivation and repeat orders"], ["", "PR & Media Management", "0.5", "1. nextjobz 1st Anniversary Celebration: PR and Media Activities (Press Releases, TV and Multimedia Coverage, Special Stories, Interviews, TV Talk Shows, Op-Eds, and Features)\r\n2. Press Release on the Kosovo Ambassador’s Visit to AKIJ Resource\r\n3. ATN Bangla Talk Show Featuring on AKIJ Building Solutions Limited\r\n4. Jamuna TV Talk Show Featuring on nextjobz Limited\r\n5. Press Release on AKIJ Automobiles’ SANY Forklift Distributorship\r\n6. Press Release on AKIJ Ispat’s Dealer Conference in the Philippines\r\n7. Press Release Announcing the nextjobz Job Fair\r"], ["", "Motion & Cinematography", "36.9", "Develop monthly product promotional videos, lead-generation reels, customer testimonials, product demonstrations, and conversion-focused digital campaigns across assigned business units. Collaborate with Marketing and Sales Teams to prioritize revenue-generating products, implement clear calls to action, optimize high-performing video creatives, and support monthly marketing-led revenue achievement through timely content delivery."], ["", "Creative", "3.72", "Activities for Achieving the Revenue Target – Creative Management\n1. Proactive planning and timely delivery of monthly social media, print, promotional, and gifting requirements.\n2. Develop revenue-focused campaign concepts, product creatives, key visuals, and sales-support materials.\n3. Ensure creative consistency with brand guidelines, positioning, visual identity, and communication standards.\n4. Monitor competitor activities and market trends to develop impactful and competitive creative solutions.\n5. Deliver integrated creative materials across digital, social media, print, outdoor, retail, and promotional platforms.\n6. Conduct internal creative reviews to ensure quality, accuracy, and brand alignment before final delivery.\n7. Collaborate with Brand, Marketing, and Sales Teams to improve engagement, lead generation, sales conversion, and revenue contribution."], ["", "Digital Management", "23.41", "1. Digital Marketing Strategy, Planning, Execution & Optimization\n2. Campaign Launch & Delivery Management\n3. CPR/CPA/CPL Benchmark Monitoring\n4. Budget Planning & Variance Monitoring\n5. Digital Marketing Audits & Growth Optimization\n6. Content Calendar Planning & Publishing Management\n7. Digital Partnership & Ecosystem Development\n8. Digital Channel Creation & Development\n9. Tracking Accuracy & UTM, Pixel, GA4, GTM Tracking Management\n10. Daily Campaign & Ad Account Monitoring\n11. Dashboard, Analytics & Performance Reporting"], ["", "Networking, Partnership & BD", "0.45", "1. Identify and approach prospective corporate partners for employee discount and benefits programs\n2. Prepare partnership proposals and reusable branded templates\n3. Follow up with partner organizations and track proposal status                                                                                                                                                                                                                        4. Designing a QR code with the help of IT Team for AKIJ employees to show at partnered shops to claim their discount\n"], ["", "Strategic Planner & Analysis", "45.9", "1. ICP Development: Define the ICP for each SBU and brand—covering target segments, buyer personas, needs, buying behavior, and key decision-makers—as a core objective to drive marketing-led revenue, brand equity, and market share.\n\n2. ICP Audit: Review brand-submitted ICPs for accuracy, completeness, and fit with current sales data, and share gaps and corrections with each brand team as a key step toward stronger marketing-led revenue and market share.\n\n3. Revenue Performance Push-Up: Track monthly revenue against targets by SBU, flag underperforming brands early, and work with Brand and Marketing teams on corrective actions—an essential driver for achieving marketing-led revenue and market share.\n\n4. Marketing-Led Revenue Tracking for All Employees: Set, collect, and track each marketing employee's contribution toward marketing-led revenue targets, and report achievement against goals as a core focus for delivering marketing-led revenue.\n\n5. Effectiveness, Efficiency & Revenue Analysis: Measure employee effectiveness and efficiency through clear performance indicators, and improve marketing-led revenue through disciplined monitoring, planning, and analysis—supporting both marketing-led revenue and market share.\n\n6. GTM Format & Sales Excellence: Build a standard GTM format for new products and campaigns, and support Sales Excellence through clear processes, pipeline tracking, and cross-SBU best-practice sharing to advance marketing-led revenue and market share.\n\n7. KPI Performance for All Employees: Maintain ambitious KPI targets for all marketing employees, review monthly KPI achievement, share performance reports with management, and identify KPI improvement areas to drive marketing-led revenue and brand equity.\n\n8. Brand Guideline Improvement: Organize and monitor efforts to build a centralized ICP and knowledge base, audit current activities and brand portfolios against the ICP for optimal improvements, and guide marketing employees from audit findings to build brand guidelines—a core objective for strengthening brand equity."], ["", "OOH & Activation", "45.9", "1.  Events and activations: Run the dealer family programme, farmer award event, caravan activation, product launch and Victory Day activation to strengthen relationships and generate leads.\n2.  Outdoor and retail visibility: Maintain billboards and complete LED boards, wall paint, shutter, cycle and point-of-sale branding in key markets.\n3.  Trade and consumer promotions: Support trade offers, buy-and-get offers, coupon distribution and modern trade promotions to increase orders and sales.\n4.  Promotional and gift items: Produce and distribute winter jackets, T-shirts, calendars, gift kits and New Year gifts for dealers, partners, customers and farmers.\n5.  Coordination and follow-up: Work with Brand, Sales and Creative teams to deliver on time, pass on leads and report progress weekly.\nExpected outcome: More dealer orders, stronger customer engagement, better brand visibility and higher December sales."]];
+
+/* ===== Themes (keyword tagging) ======================================== */
+const THEMES = [
+  {key:"digital",  name:"Digital & social content", re:/digital|facebook|\bfb\b|social media|youtube|instagram|linkedin|google|reels?\b|video|tvc|boost(ing|ed)\b|boosted posts|retarget|\bads?\b|content|chatbot|online portal|photocard|ugc|creatives?\b/},
+  {key:"ooh",      name:"OOH, BTL & retail visibility", re:/billboard|\booh\b|outdoor|led boards?|non lit board|wall paint|shutter|festoon|sticker|dangler|mashallah sign|signage|\bbtl\b|point[- ]of[- ]sale|visibility initiative|restaurant branding|resturant branding|cycle branding|shutter branding|miking|leaflet/},
+  {key:"offers",   name:"Trade & consumer offers", re:/offer|discount|incentive|trade|buy\s*&\s*win|buy-and-get|coupon|\bcp\b|package|bundle|upsell|promotional deals|% off|free consultation/},
+  {key:"gifts",    name:"Gifts & merchandise", re:/gift|jacket|new year cal|calendars|calander|t-shirt|polo|kit\b|kits\b|notebook|glass bowl|tea cup/},
+  {key:"events",   name:"Events & activations", re:/event|programme|award|caravan|health camp|camps?\b|job fair|gala|launching|product launch|(?<!re)activations?\b|dealer meet|celebration|checkups?\b|check-up booth/},
+  {key:"pr",       name:"PR & media", re:/press|\bpr\b|media (coverage|buying|partnership|activities|management)|multimedia|talk show|magazine|editorial|news\b|sponsor|\btv\b|op-ed|interview|branded program/},
+  {key:"partners", name:"Partnerships & B2B", re:/partner|\bmous?\b|corporate|collaboration with|collaborative|youtube collaboration|content collaboration|b2b|agenc|joint campaign|referral|ambassador|dealer engagement|dealer\/distributor/},
+  {key:"crm",      name:"CRM, retention & follow-up", re:/\bcrm\b|\bsms\b|whatsapp|email|loyal|retention|follow[- ]?up|reactivat|win-back|calling|repeat|inactive|complaint|feedback|reminder|relationship/},
+  {key:"strategy", name:"Planning, analytics & brand building", re:/\bicp\b|\bkpi|analys|analytics|\btrack|dashboard|audit|strategy|planning|\bgtm\b|guideline|budget|benchmark|monitor|brand elements|logo|pitch deck|toma\b|knowledge base|reporting/}
+];
+const PLANNING_RE = /not decided|not fixed|to be confirmed|planning stage|initial phase|\btbc\b|we are planning|in planning/i;
+
+/* ===== Helpers ========================================================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const fmt = (n, d=2) => (n==null||isNaN(n)) ? "–" : Number(n).toLocaleString("en-US",{minimumFractionDigits:0,maximumFractionDigits:d});
+const pct = n => n>0 && n<0.001 ? "<0.1%" : (n*100).toFixed(n < .1 ? 1 : 0) + "%";
+const MONTHS = {jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
+
+function parseCSV(text){
+  const rows=[]; let row=[], cell="", q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){
+      if(c==='"'){ if(text[i+1]==='"'){cell+='"';i++;} else q=false; }
+      else cell+=c;
+    } else if(c==='"') q=true;
+    else if(c===','){ row.push(cell); cell=""; }
+    else if(c==='\n'){ row.push(cell); rows.push(row); row=[]; cell=""; }
+    else if(c==='\r'){ /* skip, \n follows */ }
+    else cell+=c;
+  }
+  if(cell!=="" || row.length){ row.push(cell); rows.push(row); }
+  return rows;
+}
+
+/* Turn the sheet grid into units {name,type,target,text}. Works on any
+   layout where one row holds a "Function" header and the rows under it
+   hold one unit each. */
+function extractUnits(rows){
+  let h=-1, cF=1, cT=2, cA=3, month="";
+  for(let r=0;r<Math.min(rows.length,15) && h<0;r++){
+    const row=rows[r]||[];
+    for(let c=0;c<row.length;c++){
+      if(/^\s*function\s*:?\s*$/i.test(row[c]||"")){
+        h=r; cF=c;
+        cT = row.findIndex(x=>/target/i.test(x||"")); if(cT<0) cT=c+1;
+        cA = row.findIndex(x=>/activit|action plan/i.test(x||"")); if(cA<0) cA=c+2;
+        const m=(row[cT]||"").match(/target\W*([A-Za-z]{3,9})\W*(\d{4})/i);
+        if(m) month = m[1].slice(0,3).replace(/^./,x=>x.toUpperCase()) + " " + m[2];
+        break;
+      }
+    }
+  }
+  const units=[];
+  for(let r=h+1;r<rows.length;r++){
+    const row=rows[r]||[];
+    const name=String(row[cF]??"").trim();
+    if(!name || /^function/i.test(name)) continue;
+    const rawT=String(row[cT]??"").replace(/[^0-9.\-]/g,"");
+    const target = rawT==="" ? null : parseFloat(rawT);
+    const text=String(row[cA]??"").trim();
+    units.push({
+      name: name.replace(/^brand\s*-\s*/i,"").trim(),
+      fullName: name,
+      type: /^brand\b/i.test(name) ? "brand" : "central",
+      target: isNaN(target)?null:target,
+      text
+    });
+  }
+  return {units, month};
+}
+
+/* Split free text into a list of initiatives. */
+function parseItems(text){
+  let t=String(text||"").replace(/\r\n?/g,"\n");
+  t=t.replace(/[ \t]{3,}(?=\d{1,2}\.\s)/g,"\n");          // "…   6. Next item" on one line
+  const lines=t.split("\n");
+  const kinds={init:/^\s*initiative\s+\d+\s*:\s*/i, num:/^\s*\d{1,2}\s*[.)]\s+/, bullet:/^\s*[•●▪]\s*/, dash:/^\s*[-–*]\s*(?=\S)/};
+  const order=["init","num","bullet","dash"];
+  const top=order.find(k=>lines.filter(l=>kinds[k].test(l)).length>=2) || order.find(k=>lines.some(l=>kinds[k].test(l)));
+  let items=[], intro=[];
+  if(top){
+    let cur=null;
+    for(const raw of lines){
+      const l=raw.replace(/\s+$/,"");
+      if(kinds[top].test(l)){
+        cur={lines:[l.replace(kinds[top],"").trim()]}; items.push(cur);
+      } else if(l.trim()){
+        if(cur) cur.lines.push(l.trim().replace(/^[◦•\-–]\s*/,"· "));
+        else intro.push(l.trim());
+      }
+    }
+  } else {
+    const paras=t.split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean);
+    const chunks = paras.length>=2 ? paras : t.split(/(?<=[.!?])\s+(?=[A-Z])/).map(s=>s.trim()).filter(Boolean);
+    items=chunks.map(c=>({lines:c.split("\n").map(s=>s.trim()).filter(Boolean)}));
+  }
+  return {
+    intro: intro.join("\n"),
+    items: items.filter(it=>it.lines.join("").trim()).map(it=>{
+      const first=it.lines[0], rest=it.lines.slice(1);
+      let title, detail;
+      const ci=first.indexOf(":");
+      if(ci>2 && ci<=80){ title=first.slice(0,ci).trim(); detail=[first.slice(ci+1).trim(),...rest].filter(Boolean).join("\n"); }
+      else if(first.length<=95){ title=first.replace(/[.\s]+$/,""); detail=rest.join("\n"); }
+      else { const w=first.split(/\s+/); title=w.slice(0,11).join(" ").replace(/[,;:.]$/,"")+"…"; detail=rest.join("\n"); }
+      const long = title.endsWith("…") ? first : null;
+      const full=((long||title)+" "+detail);
+      const lc=full.toLowerCase();
+      return {title, long, detail, full, themes:THEMES.filter(th=>th.re.test(lc)).map(th=>th.key), planning:PLANNING_RE.test(full), dates:findDates(full)};
+    })
+  };
+}
+
+/* Dates in December (single days or short spans) mentioned in the text. */
+function findDates(s){
+  const out=new Map();
+  const add=(d1,d2)=>{ d1=+d1; d2=d2?+d2:d1; if(d1>=1&&d1<=31&&d2-d1<7&&d2>=d1){ out.set(d1+"-"+d2,{d1,d2}); } };
+  let m;
+  const a=/(\d{1,2})(?:st|nd|rd|th)?(?:\s*[–\-]\s*(\d{1,2}))?\s+(?:dec(?:ember|emer)?)\b/gi;
+  while((m=a.exec(s))) add(m[1],m[2]);
+  const b=/\bdec(?:ember|emer)?\s+(\d{1,2})(?:st|nd|rd|th)?\b(?!\s*,?\s*\d{4})/gi;
+  while((m=b.exec(s))) add(m[1]);
+  return [...out.values()];
+}
+
+/* ===== State =========================================================== */
+let MODEL=null;
+const ui={type:"all", theme:"", sort:"sheet", q:""};
+
+function buildModel(rows, source){
+  const {units, month} = extractUnits(rows);
+  units.forEach((u,i)=>{ u.idx=i; Object.assign(u, parseItems(u.text)); });
+  return {units, month: month || "", source, at:new Date()};
+}
+
+/* ===== Rendering ======================================================= */
+function render(){
+  const M=MODEL, U=M.units;
+  const brands=U.filter(u=>u.type==="brand"), central=U.filter(u=>u.type==="central");
+  const brandTotal=brands.reduce((a,u)=>a+(u.target||0),0);
+  const allItems=U.flatMap(u=>u.items.map(it=>({...it,unit:u})));
+  const planning=allItems.filter(it=>it.planning);
+  U.filter(u=>u.intro && PLANNING_RE.test(u.intro)).forEach(u=>{
+    const line=(u.intro.split("\n").find(l=>PLANNING_RE.test(l))||"").trim();
+    planning.push({title:"Plan note: "+line, full:u.intro, unit:u});
+  });
+  const topBrand=[...brands].sort((a,b)=>(b.target||0)-(a.target||0))[0];
+  const maxCentral=Math.max(0,...central.map(u=>u.target||0));
+
+  $("#subtitle").textContent=`Akij Resource · SBU and central-team action plans${M.month?" · "+M.month:""}`;
+  document.title=`Marketing-Led Revenue Initiatives${M.month?" – "+M.month:""}`;
+
+  // KPI tiles
+  const k=[
+    {label:"SBU brand target", value:fmt(brandTotal), unit:"Cr", foot:`Sum of ${brands.length} brand targets${M.month?", "+M.month:""}`},
+    {label:"Units reporting", value:U.length, foot:`${brands.length} SBU brands · ${central.length} central teams`},
+    {label:"Initiatives logged", value:allItems.length, foot:`${fmt(allItems.length/Math.max(U.length,1),1)} per unit on average`},
+    {label:"Largest brand target", value:topBrand?fmt(topBrand.target):"–", unit:"Cr", foot:topBrand?`${esc(topBrand.name)} · ${pct((topBrand.target||0)/(brandTotal||1))} of brand total`:""},
+    {label:"Open items", value:planning.length, foot:`not yet settled, across ${new Set(planning.map(p=>p.unit.name)).size} units`}
+  ];
+  $("#kpis").innerHTML=k.map(x=>`<div class="card kpi"><div class="label">${x.label}</div><div class="value">${x.value}${x.unit?`<small>${x.unit}</small>`:""}</div><div class="foot">${x.foot}</div></div>`).join("");
+
+  // Brand target bars
+  const bs=[...brands].sort((a,b)=>(b.target||0)-(a.target||0));
+  const bmax=Math.max(...bs.map(u=>u.target||0),0.0001);
+  $("#chartBrandTarget").innerHTML=bs.map(u=>barRow(u.name, (u.target||0)/bmax, "var(--brand)",
+     `<b>${fmt(u.target)}</b> · ${pct((u.target||0)/(brandTotal||1))}`,
+     {title:u.fullName, lines:[["Target",fmt(u.target)+" Cr"],["Share of brand total",pct((u.target||0)/(brandTotal||1))],["Initiatives",u.items.length]]})).join("");
+
+  // Central target bars
+  const cs=[...central].sort((a,b)=>(b.target||0)-(a.target||0));
+  const cmax=Math.max(...cs.map(u=>u.target||0),0.0001);
+  $("#chartCentralTarget").innerHTML=cs.map(u=>barRow(u.name,(u.target||0)/cmax,"var(--central)",`<b>${fmt(u.target)}</b>`,
+     {title:u.name, lines:[["Target",fmt(u.target)+" Cr"],["Initiatives",u.items.length]]})).join("");
+  const full=central.filter(u=>u.target!=null && Math.abs(u.target-brandTotal)<=0.1*brandTotal);
+  $("#centralNote").innerHTML = full.length
+    ? `The ${brands.length} brand targets add up to <b>${fmt(brandTotal)} Cr</b>. ${full.map(u=>esc(u.name)).join(", ")} logged about the same figure, so they carry the whole portfolio target. Central targets overlap with brand targets and are not added to the total.`
+    : `Central team targets overlap with brand targets, so they are not added to the ${fmt(brandTotal)} Cr brand total.`;
+
+  // Items per unit
+  const is=[...U].sort((a,b)=>b.items.length-a.items.length);
+  const imax=Math.max(...is.map(u=>u.items.length),1);
+  $("#chartItems").innerHTML=is.map(u=>barRow(u.name,u.items.length/imax,u.type==="brand"?"var(--brand)":"var(--central)",`<b>${u.items.length}</b>`,
+     {title:u.fullName, lines:[["Type",u.type==="brand"?"SBU brand":"Central team"],["Initiatives",u.items.length],["Target",fmt(u.target)+" Cr"]]})).join("");
+
+  // Themes
+  const tcount=THEMES.map(th=>{
+    const its=allItems.filter(it=>it.themes.includes(th.key));
+    return {...th, n:its.length, units:new Set(its.map(i=>i.unit.name)).size};
+  }).sort((a,b)=>b.n-a.n);
+  const untagged=allItems.filter(it=>!it.themes.length).length;
+  const tmax=Math.max(...tcount.map(t=>t.n),1);
+  $("#chartThemes").innerHTML=tcount.map(t=>barRow(t.name,t.n/tmax,"var(--neutral-bar)",`<b>${t.n}</b> · ${t.units} units`,
+     {title:t.name, lines:[["Initiatives",t.n],["Units using it",t.units+" of "+U.length],["Share of all initiatives",pct(t.n/Math.max(allItems.length,1))]]}, `theme:${t.key}`)).join("")
+     + (untagged?`<div class="note">${untagged} initiative${untagged>1?"s":""} matched no theme.</div>`:"");
+
+  // Heatmap
+  const hmax=Math.max(1,...U.flatMap(u=>THEMES.map(th=>u.items.filter(i=>i.themes.includes(th.key)).length)));
+  const cellColor=n=>{ if(!n) return "var(--seq-0)"; const s=Math.min(5,Math.max(1,Math.ceil(n/hmax*5))); return `var(--seq-${s})`; };
+  const cellText=n=>{ if(!n) return ""; const s=Math.ceil(n/hmax*5); return s>=4?"#fff":"inherit"; };
+  const hrow=u=>`<tr><th title="${esc(u.fullName)}"><span class="tag" style="background:${u.type==="brand"?"var(--brand)":"var(--central)"}"></span>${esc(u.name)}</th>${THEMES.map(th=>{const n=u.items.filter(i=>i.themes.includes(th.key)).length;
+     return `<td class="${n?"":"z"}" style="background:${cellColor(n)};color:${cellText(n)}" data-tip="${esc(JSON.stringify({title:u.name+" · "+th.name,lines:[["Initiatives",n+" of "+u.items.length]]}))}">${n||"·"}</td>`}).join("")}</tr>`;
+  $("#heat").innerHTML=`<thead><tr><th></th>${THEMES.map(t=>`<th>${esc(t.name)}</th>`).join("")}</tr></thead><tbody>${brands.map(hrow).join("")}<tr><td colspan="${THEMES.length+1}" style="height:8px"></td></tr>${central.map(hrow).join("")}</tbody>`;
+
+  // Timeline
+  const dated=[];
+  allItems.forEach(it=>it.dates.forEach(d=>dated.push({...d,it})));
+  dated.sort((a,b)=>a.d1-b.d1||a.d2-b.d2);
+  const grouped=new Map();
+  dated.forEach(d=>{const key=d.d1+"-"+d.d2; if(!grouped.has(key)) grouped.set(key,{d1:d.d1,d2:d.d2,list:[]}); grouped.get(key).list.push(d.it);});
+  const mon=(M.month||"Dec").slice(0,3);
+  $("#timeline").innerHTML = grouped.size ? [...grouped.values()].map(g=>`<div class="tl-item"><div class="tl-date">${g.d1}${g.d2!==g.d1?"–"+g.d2:""} ${mon}<small>${weekday(g.d1)}</small></div><div class="tl-body">${g.list.map(it=>`<div><span class="what">${esc(it.title)}</span> <span class="who">· ${esc(it.unit.name)}</span></div>`).join("")}</div></div>`).join("")
+     : `<div class="empty">No dated activities found.</div>`;
+
+  $("#planning").innerHTML = planning.length ? planning.map(it=>`<div class="tl-item" style="grid-template-columns:1fr"><div class="tl-body"><div class="what">${esc(it.title)}</div><div class="who">${esc(it.unit.name)} · ${esc(planningPhrase(it.full))}</div></div></div>`).join("")
+     : `<div class="empty">Every initiative has its timing settled.</div>`;
+
+  // Theme select
+  const sel=$("#themeSel"), cur=sel.value;
+  sel.innerHTML=`<option value="">All themes</option>`+THEMES.map(t=>`<option value="${t.key}">${esc(t.name)}</option>`).join("");
+  sel.value=cur;
+
+  renderUnits();
+  renderTable();
+  renderSource();
+}
+
+function weekday(d){
+  const m=(MODEL.month||"").match(/([A-Za-z]{3})\s+(\d{4})/);
+  if(!m) return "";
+  const dt=new Date(+m[2], MONTHS[m[1].toLowerCase()] ?? 11, d);
+  return dt.toLocaleDateString("en-GB",{weekday:"long"});
+}
+function planningPhrase(s){ const m=s.match(PLANNING_RE); return m?("“"+m[0].replace(/^./,c=>c.toUpperCase())+"”"):""; }
+
+function barRow(label, frac, color, valHTML, tip, data){
+  return `<div class="bar-row" data-tip="${esc(JSON.stringify(tip))}"${data?` data-act="${data}"`:""}><div class="lab" title="${esc(label)}">${esc(label)}</div><div class="track"><div class="fill" style="width:${Math.max(0,frac*100).toFixed(2)}%;background:${color}"></div></div><div class="val">${valHTML}</div></div>`;
+}
+
+function hl(text, q){
+  const e=esc(text);
+  if(!q) return e;
+  const re=new RegExp("("+q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/&/g,"&amp;")+")","gi");
+  return e.replace(re,"<mark>$1</mark>");
+}
+
+function renderUnits(){
+  const q=ui.q.trim().toLowerCase();
+  let U=MODEL.units.filter(u=>ui.type==="all"||u.type===ui.type);
+  let shown=0;
+  const cards=[];
+  const sorted=[...U].sort((a,b)=> ui.sort==="target"?(b.target||0)-(a.target||0) : ui.sort==="items"?b.items.length-a.items.length : ui.sort==="name"?a.name.localeCompare(b.name) : a.idx-b.idx);
+  for(const u of sorted){
+    let items=u.items.map((it,i)=>({...it,n:i+1}));
+    if(ui.theme) items=items.filter(it=>it.themes.includes(ui.theme));
+    if(q){
+      const unitHit=u.name.toLowerCase().includes(q);
+      items=items.filter(it=>unitHit||it.full.toLowerCase().includes(q));
+    }
+    if(!items.length) continue;
+    shown+=items.length;
+    const themesHere=THEMES.filter(th=>u.items.some(i=>i.themes.includes(th.key)));
+    const nPlan=u.items.filter(i=>i.planning).length;
+    cards.push(`<article class="unit">
+      <div class="unit-head"><div><h3>${hl(u.name,q)}</h3><span class="pill"><i style="background:${u.type==="brand"?"var(--brand)":"var(--central)"}"></i>${u.type==="brand"?"SBU brand":"Central team"} · ${u.items.length} initiative${u.items.length===1?"":"s"}</span></div>
+      <div class="unit-target"><b>${fmt(u.target)}</b><span>Cr target</span></div></div>
+      <div class="tags">${themesHere.map(t=>`<span class="tag-chip">${esc(t.name)}</span>`).join("")}${nPlan?`<span class="flag">⚑ ${nPlan} still being planned</span>`:""}</div>
+      ${u.intro && !ui.theme && !q ? `<details class="intro"><summary style="cursor:pointer">Plan notes</summary>${esc(u.intro)}</details>`:""}
+      <ol class="items">${items.map(it=>{
+        const det=it.detail?.trim();
+        const short=det && det.length<=140 && !det.includes("\n");
+        return `<li value="${it.n}"><span class="t">${hl(it.long||it.title,q)}</span>${it.planning?` <span class="flag">⚑ planning</span>`:""}${det?(short?`<span class="d-inline">: ${hl(det,q)}</span>`:`<details${q&&det.toLowerCase().includes(q)?" open":""}><summary>details</summary><span class="d">${hl(det,q)}</span></details>`):""}</li>`;
+      }).join("")}</ol>
+    </article>`);
+  }
+  $("#units").innerHTML=cards.join("")||`<div class="empty card">Nothing matches these filters.</div>`;
+  $("#count").textContent=`${cards.length} unit${cards.length===1?"":"s"} · ${shown} initiative${shown===1?"":"s"}`;
+}
+
+let tableSort={k:"idx",dir:1};
+function renderTable(){
+  const U=MODEL.units, brandTotal=U.filter(u=>u.type==="brand").reduce((a,u)=>a+(u.target||0),0);
+  const cols=[
+    {k:"name",l:"Unit"},{k:"type",l:"Type"},{k:"target",l:"Target (Cr)",num:1},{k:"share",l:"Share of brand total",num:1},
+    {k:"items",l:"Initiatives",num:1},{k:"themes",l:"Themes"},{k:"plan",l:"Being planned",num:1}
+  ];
+  const rows=U.map(u=>({idx:u.idx,name:u.name,type:u.type==="brand"?"SBU brand":"Central team",target:u.target,share:u.type==="brand"?(u.target||0)/(brandTotal||1):null,
+    items:u.items.length,themes:THEMES.filter(th=>u.items.some(i=>i.themes.includes(th.key))).map(t=>t.name).join(", "),plan:u.items.filter(i=>i.planning).length}));
+  const {k,dir}=tableSort;
+  rows.sort((a,b)=>{const x=a[k],y=b[k]; if(x==null) return 1; if(y==null) return -1; return (typeof x==="number"?x-y:String(x).localeCompare(String(y)))*dir;});
+  $("#dataTable").innerHTML=`<thead><tr>${cols.map(c=>`<th class="${c.num?"num":""}" data-k="${c.k}">${c.l}${tableSort.k===c.k?(dir>0?" ▲":" ▼"):""}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${cols.map(c=>{
+    let v=r[c.k]; if(c.k==="target") v=fmt(v); else if(c.k==="share") v=v==null?"–":pct(v);
+    return `<td class="${c.num?"num":""}">${esc(v)}</td>`;}).join("")}</tr>`).join("")}</tbody>`;
+}
+
+function renderSource(){
+  const b=$("#srcBadge"), t=$("#srcText");
+  const when=MODEL.at.toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+  if(MODEL.source==="live"){ b.className="badge live"; t.textContent=`Live from sheet · ${when}`; b.title="Data loaded from the Google Sheet just now."; }
+  else { b.className="badge snap"; t.textContent=`Snapshot · ${SNAPSHOT_DATE}`; b.title=lastError?("Live refresh failed: "+lastError+". Showing the built-in snapshot."):"Showing the built-in snapshot."; }
+  $("#footer").innerHTML=`Source: Google Sheet “Activities for Achieving the Revenue Target (Responses)”, tab “${esc(SHEET_TAB)}”. Initiatives are split from each unit's free-text plan by its numbering or bullets; themes are tagged from keywords, so read them as a guide. Targets are in crore BDT. ${MODEL.source==="live"?"Loaded live from the sheet.":"Built-in snapshot from "+SNAPSHOT_DATE+"."}`;
+}
+
+/* ===== Live data ======================================================= */
+let lastError="";
+async function fetchText(url, ms=12000){
+  const ctl=new AbortController(); const tm=setTimeout(()=>ctl.abort(),ms);
+  try{ const r=await fetch(url,{signal:ctl.signal,cache:"no-store"}); if(!r.ok) throw new Error("HTTP "+r.status); return await r.text(); }
+  finally{ clearTimeout(tm); }
+}
+async function refresh(){
+  const btn=$("#refreshBtn"); btn.disabled=true; btn.textContent="↻ Refreshing…";
+  const urls=[
+    `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${SHEET_GID}`,
+    `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=0&sheet=${encodeURIComponent(SHEET_TAB)}`
+  ];
+  let ok=false;
+  for(const u of urls){
+    try{
+      const txt=await fetchText(u);
+      if(/^\s*<!doctype html|<html/i.test(txt)) throw new Error("sheet is not shared publicly");
+      const rows=parseCSV(txt);
+      const m=buildModel(rows,"live");
+      if(!m.units.length) throw new Error("no rows found");
+      if(!m.month && MODEL && MODEL.month) m.month=MODEL.month;
+      MODEL=m; ok=true; lastError=""; break;
+    }catch(e){ lastError=(e.name==="AbortError"?"timed out":(e.message||String(e))); }
+  }
+  render();
+  btn.disabled=false; btn.textContent="↻ Refresh from sheet";
+  return ok;
+}
+
+/* ===== Interaction ===================================================== */
+const tip=$("#tip");
+document.addEventListener("mousemove",e=>{
+  const el=e.target.closest("[data-tip]");
+  if(!el){ tip.style.opacity=0; return; }
+  try{
+    const d=JSON.parse(el.getAttribute("data-tip"));
+    tip.innerHTML=`<b>${esc(d.title)}</b>`+(d.lines||[]).map(([k,v])=>`<div><span class="k">${esc(k)}:</span> ${esc(v)}</div>`).join("");
+  }catch{ return; }
+  const pad=14, w=tip.offsetWidth, h=tip.offsetHeight;
+  let x=e.clientX+pad, y=e.clientY+pad;
+  if(x+w>innerWidth-8) x=e.clientX-w-pad;
+  if(y+h>innerHeight-8) y=e.clientY-h-pad;
+  tip.style.left=x+"px"; tip.style.top=y+"px"; tip.style.opacity=1;
+});
+document.addEventListener("click",e=>{
+  const a=e.target.closest("[data-act]");
+  if(a){ const [k,v]=a.dataset.act.split(":"); if(k==="theme"){ ui.theme=v; $("#themeSel").value=v; renderUnits(); $("#units").scrollIntoView({behavior:"smooth",block:"start"}); } }
+  const th=e.target.closest("#dataTable th");
+  if(th){ const k=th.dataset.k; tableSort = tableSort.k===k?{k,dir:-tableSort.dir}:{k,dir:(k==="name"||k==="type"||k==="themes")?1:-1}; renderTable(); }
+});
+$("#typeSeg").addEventListener("click",e=>{const b=e.target.closest("button"); if(!b) return; ui.type=b.dataset.v; [...$("#typeSeg").children].forEach(x=>x.classList.toggle("on",x===b)); renderUnits();});
+$("#themeSel").addEventListener("change",e=>{ui.theme=e.target.value; renderUnits();});
+$("#sortSel").addEventListener("change",e=>{ui.sort=e.target.value; renderUnits();});
+$("#q").addEventListener("input",e=>{ui.q=e.target.value; renderUnits();});
+$("#refreshBtn").addEventListener("click",refresh);
+$("#themeBtn").addEventListener("click",()=>{
+  const r=document.documentElement;
+  const dark = r.dataset.theme ? r.dataset.theme==="dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  r.dataset.theme = dark?"light":"dark";
+});
+$("#sheetLink").href=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/edit#gid=${SHEET_GID}`;
+
+/* ===== Boot ============================================================ */
+const SNAPSHOT_DATE = "13 Dec 2026";
+MODEL=buildModel(SNAPSHOT||[],"snapshot");
+render();
+if(AUTO_REFRESH_ON_LOAD) refresh();
+</script>
+</body>
+</html>
